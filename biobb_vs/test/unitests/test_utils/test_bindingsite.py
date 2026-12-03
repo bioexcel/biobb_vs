@@ -40,6 +40,19 @@ class TestBindingSite():
         assert fx.not_empty(paths['output_pdb_path'])
         assert fx.equal(paths['output_pdb_path'], paths['ref_output_pdb_path'])
 
+    def test_bindingsite_two_chains(self):
+        # Only the first chain of the input structure is used: a copy of it as chain B changes nothing
+        with open(self.paths['input_pdb_path']) as f:
+            atom_lines = [line for line in f if line.startswith(('ATOM', 'HETATM'))]
+        input_pdb = str(Path(self.properties['path']) / 'bindingsite_two_chains.pdb')
+        with open(input_pdb, 'w') as f:
+            f.writelines(atom_lines + [line[:21] + 'B' + line[22:] for line in atom_lines] + ['END\n'])
+        paths = dict(self.paths, input_pdb_path=input_pdb,
+                     output_pdb_path=str(Path(self.properties['path']) / 'output_bindingsite_two_chains.pdb'))
+        bindingsite(properties=self.properties, **paths)
+        assert fx.not_empty(paths['output_pdb_path'])
+        assert fx.equal(paths['output_pdb_path'], paths['ref_output_pdb_path'])
+
     def test_bindingsite_no_ligand(self):
         # No cluster member has the ligand: the block stops instead of writing an empty binding site
         clusters_zip = str(Path(self.properties['path']) / 'clusters_no_ligand.zip')

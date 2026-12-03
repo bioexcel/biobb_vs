@@ -118,8 +118,9 @@ class BindingSite(BiobbObject):
                 self.out_log,
                 self.global_log,
             )
-            # get first chain in case there is more than one chain
-            structPDB = next(structPDB.get_chains())
+            # keep only the first chain in case there is more than one chain
+            for chain in n_chains[1:]:
+                structPDB.detach_child(chain.id)
 
         # Get AA sequence
         structPDB_seq = get_pdb_sequence(structPDB)

@@ -305,6 +305,12 @@ class BindingSite(BiobbObject):
             if clusterPDB_ligands_num > self.max_num_ligands:
                 break
 
+        if clusterPDB_ligands_num == 0:
+            msg = (self.__class__.__name__ + ": No cluster member in %s gave a ligand to superimpose: cannot define the binding site."
+                   % self.io_dict["in"]["input_clusters_zip"])
+            fu.log(msg, self.out_log)
+            raise SystemExit(msg)
+
         fu.log(" ", self.out_log)
         fu.log("----------------------------------------", self.out_log)
         fu.log(

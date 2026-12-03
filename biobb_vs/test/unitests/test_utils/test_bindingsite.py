@@ -33,6 +33,13 @@ class TestBindingSite():
         assert fx.not_empty(paths['output_pdb_path'])
         assert fx.equal(paths['output_pdb_path'], paths['ref_output_pdb_path'])
 
+    def test_bindingsite_all_ligands(self):
+        # max_num_ligands 0 uses all the ligands: the 4 PGA of the test cluster, as the reference
+        paths = dict(self.paths, output_pdb_path=str(Path(self.properties['path']) / 'output_bindingsite_all_ligands.pdb'))
+        bindingsite(properties=dict(self.properties, max_num_ligands=0), **paths)
+        assert fx.not_empty(paths['output_pdb_path'])
+        assert fx.equal(paths['output_pdb_path'], paths['ref_output_pdb_path'])
+
     def test_bindingsite_no_ligand(self):
         # No cluster member has the ligand: the block stops instead of writing an empty binding site
         clusters_zip = str(Path(self.properties['path']) / 'clusters_no_ligand.zip')

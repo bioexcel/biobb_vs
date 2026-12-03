@@ -302,7 +302,7 @@ class BindingSite(BiobbObject):
 
             clusterPDB_ligands_num += 1
 
-            if clusterPDB_ligands_num > self.max_num_ligands:
+            if self.max_num_ligands and clusterPDB_ligands_num >= self.max_num_ligands:
                 break
 
         if clusterPDB_ligands_num == 0:

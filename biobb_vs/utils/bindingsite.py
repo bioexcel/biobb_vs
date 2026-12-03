@@ -278,10 +278,7 @@ class BindingSite(BiobbObject):
                     % (cluster_name, structure_name),
                     self.out_log,
                 )
-                raise SystemExit(
-                    self.__class__.__name__ + ": Cannot find CA atoms (1st model, 1st chain) in cluster member %s when aligning against %s. Ignoring this member."
-                    % (cluster_name, structure_name)
-                )
+                continue
             else:
                 fu.log(
                     "Superimposing %s aligned protein residues" % (len(cluster_atoms)),

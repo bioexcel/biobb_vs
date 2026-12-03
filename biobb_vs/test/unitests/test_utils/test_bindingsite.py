@@ -1,4 +1,7 @@
 # type: ignore
+import shutil
+import zipfile
+from pathlib import Path
 from biobb_common.tools import test_fixtures as fx
 from biobb_vs.utils.bindingsite import bindingsite
 
@@ -15,3 +18,16 @@ class TestBindingSite():
         bindingsite(properties=self.properties, **self.paths)
         assert fx.not_empty(self.paths['output_pdb_path'])
         assert fx.equal(self.paths['output_pdb_path'], self.paths['ref_output_pdb_path'])
+
+    def test_bindingsite_member_without_ca(self):
+        # A cluster member without CA atoms is skipped: the binding site is the same as without it
+        clusters_zip = str(Path(self.properties['path']) / 'clusters_member_without_ca.zip')
+        shutil.copy(self.paths['input_clusters_zip'], clusters_zip)
+        with zipfile.ZipFile(clusters_zip, 'a') as zf:
+            pdb_lines = zf.read('2vgb.pdb').decode().splitlines(keepends=True)
+            zf.writestr('noca.pdb', ''.join(line for line in pdb_lines if not (line.startswith('ATOM') and line[12:16] == ' CA ')))
+        paths = dict(self.paths, input_clusters_zip=clusters_zip,
+                     output_pdb_path=str(Path(self.properties['path']) / 'output_bindingsite_member_without_ca.pdb'))
+        bindingsite(properties=self.properties, **paths)
+        assert fx.not_empty(paths['output_pdb_path'])
+        assert fx.equal(paths['output_pdb_path'], paths['ref_output_pdb_path'])
